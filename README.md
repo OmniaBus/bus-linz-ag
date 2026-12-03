@@ -1,5 +1,99 @@
-# bus-linz-ag
+# bus-linz-ag — Linz AG city bus for OmniaBus
 
-Linz AG 12 m city bus — OmniaBus vehicle package (type "vehicle", kind "bus"). Work in progress.
+A two-axle 12 m low-floor city bus in the black-silver-orange look of the Linz AG LINIEN
+fleet, as a vehicle package for [OmniaBus](https://github.com/OmniaBus/omniabus)
+(package type `vehicle`, kind `bus`, id `omniabus.bus-linz-ag`).
 
-Licence: CC BY-SA 4.0 (assets), see LICENSE once added.
+- Three double-leaf doors with closing warning (blinking lamp + buzzer)
+- Kneeling on the door side
+- Stop request with chime and dashboard telltale
+- Destination displays (front, side, rear) following the game's route, with line 38
+  Rudolfstraße ↔ Jäger im Tal as the manual default
+
+Independent fan-made package — not affiliated with or endorsed by LINZ AG (see
+[CREDITS.md](CREDITS.md)).
+
+## Install
+
+Nothing to do: this is an official package and **ships with OmniaBus** (0.1 or newer). The
+game pins a release of this repository (`game/vehicles/official.toml` in omniabus: tag,
+archive, sha256) and bundles its archive. Pick **Linz AG city bus (12 m)** under *Bus* in the
+main menu.
+
+### Trying a development version
+
+Clone the repository (with [Git LFS](https://git-lfs.com/) — without it `model.glb` is only
+a small pointer file) and start the game with `OMNIABUS_BUS` pointing at the clone. This
+overrides the menu setting and does not touch the bundled copy:
+
+```sh
+git lfs install
+git clone https://github.com/OmniaBus/bus-linz-ag.git
+OMNIABUS_BUS="$PWD/bus-linz-ag" <path to the OmniaBus game>
+```
+
+Do not install a second copy with the same id (`omniabus.bus-linz-ag`) into the game's
+`vehicles/` folder; use `OMNIABUS_BUS` instead. Packages that do not ship with the game
+will later come from the mod index and the in-game mod browser.
+
+## Controls
+
+| Key | Switch | Function |
+|-----|--------|----------|
+| O | `doors` | All doors: open at a standstill / close (1.5 s warning first). Press again during the warning to keep them open. |
+| P | `door_front` | Door 1 only: open / close (quiet stops). |
+| K | `kneel` | Lower the door side at a standstill / raise. The bus also rises when you move off with all doors closed. |
+| B | `stop_request` | Stop request (stands in for passengers until the game has them). Cleared when a door opens. |
+| N | `destination` | Next destination display entry — only while the game sets no route: 38 Jäger im Tal, 38 Rudolfstraße, Sonderfahrt, Betriebsfahrt, dark. |
+
+Driving controls (pedals, gear selector, parking brake, lights, cameras) are the game's own.
+Dashboard telltales: stop request, door open, door warning, kneeling.
+
+## Contents
+
+| File | |
+|------|-|
+| `package.toml` | Manifest: id, version, licence, game version (format 0.2). |
+| `vehicle.toml` | Vehicle definition: body, axles, engine, gearbox, brakes, doors, lights, displays, sounds, switches, scripts. SI units, vehicle frame (+X right, +Y up, −Z forward). |
+| `model.glb` | glTF 2.0 model (Git LFS). Node names follow the normative list in the format spec. The game accepts no animations, morph targets or unknown glTF extensions in package models, and textures only as PNG, JPEG or WebP (no KTX2). |
+| `scripts/` | Lua 5.4 scripts (script API 0, sandboxed): `doors.lua`, `kneeling.lua`, `stop_request.lua`, `destination.lua`. |
+| `tests/` | Script tests with a stand-in for the game's script host (`lua5.4 tests/run.lua`). |
+| `tools/build_release.py` | Builds the release archive (not part of the package). |
+| `LICENSE`, `LICENSES/`, `CREDITS.md` | Licences and attribution. |
+
+Format specification: `docs/formats/bus-package-v0.md` and ADR 0013 in the
+[omniabus repository](https://github.com/OmniaBus/omniabus).
+
+## Development
+
+```sh
+lua5.4 tests/run.lua            # script tests (Lua 5.4)
+```
+
+CI: `.github/workflows/check.yml` runs the script tests, checks that the model is stored in
+LFS and builds the release archive; `game-check.yml` runs the game's own package check
+(`--check-package`, through the reusable workflow `check-package.yml` of the omniabus
+repository: schema validation, model nodes, scripts in the real sandbox). To run that check locally, with an omniabus checkout:
+
+```sh
+godot --headless --path <omniabus>/game --import          # once per checkout
+godot --headless --path <omniabus>/game -- --check-package /path/to/bus-linz-ag
+```
+
+### Releases
+
+The game bundles this package as an official package: omniabus pins a release in
+`game/vehicles/official.toml` (tag, archive, sha256). To release, bump `version` in
+`package.toml` and push the tag `v<version>`; `.github/workflows/release.yml` builds
+`omniabus.bus-linz-ag-<version>.zip` with `tools/build_release.py` (reproducible: the same
+commit gives the same sha256), checks the unpacked archive with the game, attaches it to the
+GitHub release and prints its sha256 for the pin. Build it locally with
+`python3 tools/build_release.py` (output in `dist/`).
+
+The model is generated by `tools/models/make_bus.py` in the omniabus repository — change the
+generator there and copy the new `model.glb` here.
+
+## Licence
+
+Model and data files: **CC BY-SA 4.0**; scripts and tests: **MIT**
+(`license = "CC-BY-SA-4.0 AND MIT"`). Details in [LICENSE](LICENSE).

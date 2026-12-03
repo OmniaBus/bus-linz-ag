@@ -1,0 +1,22 @@
+# Runs the game's own package check (schema validation, model nodes, scripts in the real
+# sandbox) through the reusable workflow of the omniabus repository. A separate workflow
+# file, so that an unavailable game ref cannot invalidate the other checks.
+# SPDX-License-Identifier: MIT
+name: game-check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  game:
+    name: Game package check
+    uses: OmniaBus/omniabus/.github/workflows/check-package.yml@main
+    with:
+      package-path: "."
+      game-ref: main

@@ -1,0 +1,89 @@
+# Publishes a release when a tag vX.Y.Z is pushed: builds <id>-<version>.zip with the real
+# LFS model, checks the unpacked archive with the game, and attaches it to the GitHub
+# release. The sha256 printed in the job summary is the one to pin in omniabus
+# (game/vehicles/official.toml).
+# SPDX-License-Identifier: MIT
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build archive
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      archive: ${{ steps.build.outputs.archive }}
+      sha256: ${{ steps.build.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Build zip (tag must equal the manifest version)
+        id: build
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -o pipefail  # a failed build must fail the step, not only tee
+          python tools/build_release.py --tag "$TAG" | tee build.log
+          archive=$(sed -n 's|^archive: .*/||p' build.log)
+          sha=$(sed -n 's/^sha256: //p' build.log)
+          echo "archive=$archive" >> "$GITHUB_OUTPUT"
+          echo "sha256=$sha" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-zip
+          path: dist/*.zip
+          if-no-files-found: error
+
+  check:
+    name: Game check of the unpacked archive
+    needs: build
+    uses: OmniaBus/omniabus/.github/workflows/check-package.yml@main
+    with:
+      package-artifact: package-zip
+      game-ref: main
+
+  publish:
+    name: Publish GitHub release
+    needs: [build, check]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: package-zip
+          path: dist
+      - name: Verify the archive is the one that was checked
+        env:
+          ARCHIVE: ${{ needs.build.outputs.archive }}
+          SHA256: ${{ needs.build.outputs.sha256 }}
+        run: echo "$SHA256  dist/$ARCHIVE" | sha256sum --check
+      - name: Create release and attach the archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          ARCHIVE: ${{ needs.build.outputs.archive }}
+          SHA256: ${{ needs.build.outputs.sha256 }}
+        run: |
+          printf 'Package archive `%s`\n\nsha256: `%s`\n' "$ARCHIVE" "$SHA256" > notes.md
+          gh release create "$TAG" "dist/$ARCHIVE" --repo "$GITHUB_REPOSITORY" \
+            --title "$TAG" --notes-file notes.md --verify-tag
+          {
+            echo "### Release $TAG"
+            echo
+            echo "| archive | sha256 |"
+            echo "|---------|--------|"
+            echo "| \`$ARCHIVE\` | \`$SHA256\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "sha256: $SHA256"

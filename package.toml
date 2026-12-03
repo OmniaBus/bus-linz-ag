@@ -1,0 +1,24 @@
+# Package manifest (bus package format 0.2: docs/formats/bus-package-v0.md and ADR 0013 in
+# https://github.com/OmniaBus/omniabus). The mod index reads only this file.
+format_version = "0.2"           # package format MAJOR.MINOR, not the package's own version
+id = "omniabus.bus-linz-ag"      # "<publisher>.<name>", lowercase, globally unique
+name = "Linz AG city bus (12 m)"
+version = "0.1.0"                # semantic version of this package
+type = "vehicle"
+kind = "bus"
+# Model and other assets: CC BY-SA 4.0; Lua scripts and tests: MIT. See LICENSE.
+license = "CC-BY-SA-4.0 AND MIT"
+authors = ["OmniaBus contributors"]
+description = """\
+Two-axle 12 m low-floor city bus in the black-silver-orange look of the Linz AG LINIEN \
+fleet, with three double-leaf doors, door warning, kneeling, stop request and a destination \
+display set up for line 38 (Rudolfstraße – Jäger im Tal). Independent fan-made model, not \
+affiliated with or endorsed by LINZ AG."""
+definition = "vehicle.toml"
+model = "model.glb"
+repository = "https://github.com/OmniaBus/bus-linz-ag"
+homepage = "https://github.com/OmniaBus/bus-linz-ag#readme"
+game_version = ">=0.1"
+
+# Other packages this one needs: id = "version requirement". None.
+[dependencies]
