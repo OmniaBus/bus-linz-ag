@@ -36,6 +36,11 @@ test("definition declares what the scripts use", function()
 	eq(#def.doors, 3, "doors")
 	eq(#def.displays, 3, "displays")
 	eq(#def.scripts, 4, "scripts")
+	for _, display in ipairs(def.displays) do
+		if display.kind ~= "rear" then
+			eq(display.text, "38  Jäger im Tal", display.name .. " initial text matches the script")
+		end
+	end
 	assert(def.kneeling, "[suspension.kneeling] missing")
 	eq(def.kneeling.side, "right", "kneeling side")
 end)
@@ -142,6 +147,25 @@ test("door_front during a full closing warning reopens only door 1", function()
 	eq(b:get("door.rear"), false, "rear closed")
 end)
 
+test("a later press never extends the other doors' warning", function()
+	local b = bus()
+	b:press("doors")
+	b:run(3)
+	b:press("doors") -- all doors warn, close 1.5 s later
+	b:run(0.3)
+	b:press("door_front") -- keep door 1 open
+	b:run(0.3)
+	b:press("door_front") -- door 1 warns now (its own 1.5 s)
+	b:run(0.95) -- 1.55 s after the first warning started
+	eq(b:get("door.middle"), false, "middle closed on time")
+	eq(b:get("door.rear"), false, "rear closed on time")
+	eq(b:get("door.front"), true, "front still warning")
+	eq(b:get("sound.door_buzzer"), true, "buzzer for door 1")
+	b:run(0.6)
+	eq(b:get("door.front"), false, "front closed after its warning")
+	eq(b:get("sound.door_buzzer"), false, "buzzer off")
+end)
+
 -- ------------------------------------------------------------------------- kneeling
 
 test("kneeling lowers at a standstill and rises again", function()
@@ -218,6 +242,20 @@ test("stop request clears when a door opens", function()
 	eq(b:get("lamp.stop_request"), 0, "ignored while a door is open")
 end)
 
+test("stop request while the doors are still closing is kept", function()
+	local b = bus()
+	b:press("doors")
+	b:run(3)
+	b:press("doors")
+	b:run(1.7) -- doors commanded closed, leaves still moving
+	assert(b:get("door.front.position") > 0, "leaves still moving")
+	b:event("passenger.stop_request", true)
+	b:run(0.1)
+	eq(b:get("lamp.stop_request"), 1, "request kept")
+	b:run(4)
+	eq(b:get("lamp.stop_request"), 1, "still requested after the doors closed")
+end)
+
 -- ------------------------------------------------------------------------- destination
 
 test("destination shows line 38 without a route and cycles manually", function()
@@ -251,6 +289,16 @@ test("destination follows the game's route", function()
 	b.inputs["route.destination"] = ""
 	b:event("route.changed", "")
 	eq(b:get("display.front"), "38  Jäger im Tal", "back to the manual list")
+end)
+
+test("destination catches up when the route inputs change after the event", function()
+	local b = bus()
+	b:event("route.changed", "33") -- inputs not updated yet
+	b.inputs["route.line"] = "33"
+	b.inputs["route.destination"] = "Pleschinger See"
+	b:run(0.02)
+	eq(b:get("display.front"), "33  Pleschinger See", "front")
+	eq(b:get("display.rear"), "33", "rear")
 end)
 
 test("long destinations are cut at a UTF-8 boundary", function()

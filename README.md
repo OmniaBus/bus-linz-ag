@@ -6,7 +6,7 @@ fleet, as a vehicle package for [OmniaBus](https://github.com/OmniaBus/omniabus)
 
 - Three double-leaf doors with closing warning (blinking lamp + buzzer)
 - Kneeling on the door side
-- Stop request with chime and "Wagen hält" signs
+- Stop request with chime and dashboard telltale
 - Destination displays (front, side, rear) following the game's route, with line 38
   Rudolfstraße ↔ Jäger im Tal as the manual default
 

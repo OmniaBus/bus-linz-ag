@@ -210,7 +210,8 @@ nodes = ["Indicator_FR", "Indicator_RR"]
 
 [[lights]]
 name = "stop_sign"
-kind = "interior"                 # "Wagen hält" signs in the passenger area
+kind = "interior"                 # "Wagen hält" signs in the passenger area; no model nodes
+                                  # yet: bind them here once the interior has the signs
 
 # Dashboard telltales.
 [[lights]]
@@ -236,13 +237,13 @@ kind = "telltale"
 name = "front"
 kind = "destination"
 node = "Display_Front"
-text = "38 Jäger im Tal"
+text = "38  Jäger im Tal"
 
 [[displays]]
 name = "side"
 kind = "side"
 node = "Display_Side"
-text = "38 Jäger im Tal"
+text = "38  Jäger im Tal"
 
 [[displays]]
 name = "rear"

@@ -17,6 +17,7 @@ local MANUAL = {
 local MAX_BYTES = 256 -- longest text a display output takes
 
 local manual_index = 1
+local shown_line, shown_destination -- route the displays were last updated for
 
 -- Cuts s to at most MAX_BYTES bytes without splitting a UTF-8 sequence.
 local function clip(s)
@@ -61,6 +62,7 @@ end
 
 local function update()
 	local line, destination = route()
+	shown_line, shown_destination = line, destination
 	if line == "" and destination == "" then
 		local entry = MANUAL[manual_index]
 		show(entry.line, entry.destination)
@@ -71,6 +73,16 @@ end
 
 function on_init()
 	update()
+end
+
+-- The route inputs may change in the same tick as the "route.changed" event or after it;
+-- catch up here so the displays never keep an old route.
+function on_tick(dt)
+	local line, destination = route()
+	if line ~= shown_line or destination ~= shown_destination then
+		manual_index = 1
+		update()
+	end
 end
 
 function on_event(name, value)

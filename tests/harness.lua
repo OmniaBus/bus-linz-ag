@@ -9,8 +9,8 @@
 
 local harness = {}
 
-local BUDGET = 20000 -- instructions per callback batch
-local LOAD_BUDGET = 200000 -- chunk + on_init
+local BUDGET = 20000 -- instructions per callback batch, split evenly between the scripts
+local LOAD_BUDGET = 200000 -- chunk + on_init, per script
 local MAX_TIMERS = 32
 local MAX_TEXT = 256
 local KNEEL_MAX_SPEED = 1.4 -- m/s, the game ignores kneeling above this
@@ -148,12 +148,19 @@ function Host:check_output(name, value)
 	end
 end
 
--- Runs fn under the instruction budget with the sandboxed string metatable.
-function Host:guarded(script, budget, fn, ...)
-	local count = 0
+-- Starts a callback batch of a script (the tick with its timers, or one event): the script
+-- gets its share of the vehicle's budget for everything it runs until the next batch.
+function Host:begin_batch(script, budget)
+	script.used = 0
+	script.budget = budget or math.max(1000, math.floor(BUDGET / #self.def.scripts))
+end
+
+-- Runs fn under the script's batch budget with the sandboxed string metatable. Once the
+-- budget is gone every further hook call fails again, so pcall cannot swallow it.
+function Host:guarded(script, fn, ...)
 	debug.sethook(function()
-		count = count + 100
-		if count > budget then
+		script.used = script.used + 100
+		if script.used > script.budget then
 			error("instruction budget exceeded", 2)
 		end
 	end, "", 100)
@@ -169,7 +176,7 @@ end
 function Host:call(script, callback, ...)
 	local fn = rawget(script.env, callback)
 	if type(fn) == "function" then
-		self:guarded(script, BUDGET, fn, ...)
+		self:guarded(script, fn, ...)
 	end
 end
 
@@ -177,7 +184,7 @@ function Host:load_script(path)
 	local file = assert(io.open(self.dir .. "/" .. path, "rb"))
 	local source = file:read("a")
 	file:close()
-	local script = { path = path, timers = {}, timer_count = 0 }
+	local script = { path = path, timers = {}, timer_count = 0, timer_seq = 0 }
 	local host = self
 	script.env = new_env(self)
 	script.env.vehicle = {
@@ -201,7 +208,10 @@ function Host:load_script(path)
 				assert(script.timer_count < MAX_TIMERS, "timer.start: more than 32 timers")
 				script.timer_count = script.timer_count + 1
 			end
-			script.timers[name] = { left = seconds, period = seconds, repeating = repeating == true }
+			script.timer_seq = script.timer_seq + 1
+			script.timers[name] = {
+				left = seconds, period = seconds, repeating = repeating == true, seq = script.timer_seq,
+			}
 		end,
 		stop = function(name)
 			if script.timers[name] then
@@ -218,7 +228,8 @@ function Host:load_script(path)
 	if not chunk then
 		error(err, 0)
 	end
-	self:guarded(script, LOAD_BUDGET, function()
+	self:begin_batch(script, LOAD_BUDGET)
+	self:guarded(script, function()
 		chunk()
 		local init = rawget(script.env, "on_init")
 		if type(init) == "function" then
@@ -238,6 +249,7 @@ end
 
 function Host:event(name, value)
 	for _, script in ipairs(self.scripts) do
+		self:begin_batch(script)
 		self:call(script, "on_event", name, value)
 	end
 end
@@ -278,6 +290,7 @@ function Host:tick(dt)
 	self.time = self.time + dt
 	self:simulate(dt)
 	for _, script in ipairs(self.scripts) do
+		self:begin_batch(script)
 		local expired = {}
 		for name, t in pairs(script.timers) do
 			t.left = t.left - dt
@@ -285,9 +298,19 @@ function Host:tick(dt)
 				table.insert(expired, name)
 			end
 		end
-		table.sort(expired)
+		-- Earliest expiry first, then in start order.
+		table.sort(expired, function(a, b)
+			local ta, tb = script.timers[a], script.timers[b]
+			if ta.left ~= tb.left then
+				return ta.left < tb.left
+			end
+			return ta.seq < tb.seq
+		end)
 		for _, name in ipairs(expired) do
 			local t = script.timers[name]
+			if not t then
+				goto continue -- stopped by an earlier callback of this batch
+			end
 			if t.repeating then
 				t.left = t.left + t.period
 			else
@@ -295,6 +318,7 @@ function Host:tick(dt)
 				script.timer_count = script.timer_count - 1
 			end
 			self:call(script, "on_timer", name)
+			::continue::
 		end
 		self:call(script, "on_tick", dt)
 	end

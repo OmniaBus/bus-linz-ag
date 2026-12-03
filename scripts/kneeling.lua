@@ -9,7 +9,7 @@
 local MAX_SPEED = 0.5 -- m/s, kneeling is requested only below this
 local MOVE_OFF_THROTTLE = 0.05 -- pedal travel that counts as moving off
 local BLINK = 0.4 -- s, half period of the telltale while the body moves
-local DOORS = { "front", "middle", "rear" }
+local DOOR_POSITIONS = { "door.front.position", "door.middle.position", "door.rear.position" }
 
 local kneel = false
 local blink_on = false
@@ -20,8 +20,8 @@ local function request(down)
 end
 
 local function doors_closed()
-	for _, name in ipairs(DOORS) do
-		if (vehicle.get("door." .. name .. ".position") or 0) > 0 then
+	for _, signal in ipairs(DOOR_POSITIONS) do
+		if (vehicle.get(signal) or 0) > 0 then
 			return false
 		end
 	end

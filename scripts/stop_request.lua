@@ -2,11 +2,13 @@
 -- SPDX-License-Identifier: MIT
 --
 -- A passenger presses a stop button (game event "passenger.stop_request"; until passengers
--- exist the switch "stop_request", B, stands in): the chime sounds once, the "Wagen hält"
--- signs in the passenger area and the dashboard telltale light up. The request is cleared
--- when a door opens. Requests while a door is open are ignored (the bus is at a stop).
+-- exist the switch "stop_request", B, stands in): the chime sounds once, the dashboard
+-- telltale and the "Wagen hält" signs (lamp stop_sign) light up. The request is cleared
+-- when the driver opens a door. Requests while a door is commanded open are ignored (the
+-- bus is at the stop); while doors are still closing they count (a one-shot passenger event
+-- must not get lost).
 
-local DOORS = { "front", "middle", "rear" }
+local DOOR_OUTPUTS = { "door.front", "door.middle", "door.rear" } -- set by doors.lua
 
 local requested = false
 
@@ -19,8 +21,8 @@ local function set_request(on)
 end
 
 local function any_door_open()
-	for _, name in ipairs(DOORS) do
-		if (vehicle.get("door." .. name .. ".position") or 0) > 0 then
+	for _, signal in ipairs(DOOR_OUTPUTS) do
+		if vehicle.get(signal) == true then
 			return true
 		end
 	end

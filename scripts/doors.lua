@@ -17,8 +17,13 @@ local MAX_OPEN_SPEED = 0.5 -- m/s
 local WARNING_TIME = 1.5 -- s of warning before the doors start to close
 local BLINK = 0.25 -- s, half period of the warning lamp
 
+local POSITION = {} -- door name -> input signal name (built once, no garbage per tick)
+for _, name in ipairs(ALL_DOORS) do
+	POSITION[name] = "door." .. name .. ".position"
+end
+
 local is_open = {} -- door name -> commanded open
-local closing = {} -- door name -> true while its closing warning runs
+local closing = {} -- door name -> script time when it closes, while its warning runs
 local blink_on = false
 
 local function any(set)
@@ -75,25 +80,22 @@ local function press(event)
 				set_door(name, true)
 			end
 		end
-		timer.stop("close")
 	elseif #open_list > 0 then
 		local warning = false
 		for _, name in ipairs(open_list) do
-			warning = warning or closing[name]
+			warning = warning or closing[name] ~= nil
 		end
 		if warning then
 			-- Second press during the warning: keep the doors open.
 			for _, name in ipairs(open_list) do
 				closing[name] = nil
 			end
-			if not any(closing) then
-				timer.stop("close")
-			end
 		else
+			-- Each door keeps its own deadline: a later press never extends a running warning.
+			local deadline = omnia.time() + WARNING_TIME
 			for _, name in ipairs(open_list) do
-				closing[name] = true
+				closing[name] = deadline
 			end
-			timer.start("close", WARNING_TIME)
 		end
 	end
 	update_warning()
@@ -116,21 +118,26 @@ function on_timer(name)
 	if name == "blink" then
 		blink_on = not blink_on
 		vehicle.set("lamp.door_warning", blink_on and 1 or 0)
-	elseif name == "close" then
-		for _, door in ipairs(ALL_DOORS) do
-			if closing[door] then
-				closing[door] = nil
-				set_door(door, false)
-			end
-		end
-		update_warning()
 	end
 end
 
 function on_tick(dt)
+	local now = omnia.time()
+	local closed_any = false
+	for _, name in ipairs(ALL_DOORS) do
+		if closing[name] and now >= closing[name] then
+			closing[name] = nil
+			set_door(name, false)
+			closed_any = true
+		end
+	end
+	if closed_any then
+		update_warning()
+	end
+
 	local any_open = false
 	for _, name in ipairs(ALL_DOORS) do
-		if (vehicle.get("door." .. name .. ".position") or 0) > 0 then
+		if (vehicle.get(POSITION[name]) or 0) > 0 then
 			any_open = true
 		end
 	end
