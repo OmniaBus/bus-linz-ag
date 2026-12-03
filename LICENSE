@@ -9,7 +9,7 @@ This package contains material under two licences:
 |---------------------------------------------------|--------------|-----------------------------|
 | model.glb, package.toml, vehicle.toml, README.md, | CC BY-SA 4.0 | LICENSES/CC-BY-SA-4.0.txt   |
 | CREDITS.md and every other non-code file          |              |                             |
-| scripts/*.lua, tests/*.lua, .github/workflows/*   | MIT          | LICENSES/MIT.txt            |
+| scripts/, tests/, tools/, .github/workflows/      | MIT          | LICENSES/MIT.txt            |
 
 Copyright (c) 2026 OmniaBus contributors (https://github.com/OmniaBus).
 

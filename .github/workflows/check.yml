@@ -24,7 +24,7 @@ jobs:
         run: lua5.4 tests/run.lua
 
   lfs:
-    name: Model stored in Git LFS
+    name: Model in Git LFS, release archive builds
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -38,6 +38,8 @@ jobs:
           magic=$(head -c 4 model.glb)
           [ "$magic" = "glTF" ] \
             || { echo "::error file=model.glb::model.glb is not a binary glTF file"; exit 1; }
+      - name: Build the release archive (dry run)
+        run: python3 tools/build_release.py
 
   game:
     name: Game package check
