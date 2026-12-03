@@ -32,6 +32,7 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: |
+          set -o pipefail  # a failed build must fail the step, not only tee
           python tools/build_release.py --tag "$TAG" | tee build.log
           archive=$(sed -n 's|^archive: .*/||p' build.log)
           sha=$(sed -n 's/^sha256: //p' build.log)

@@ -73,10 +73,10 @@ Format specification: `docs/formats/bus-package-v0.md` and ADR 0013 in the
 lua5.4 tests/run.lua            # script tests (Lua 5.4)
 ```
 
-CI (`.github/workflows/check.yml`) runs the script tests, checks that the model is stored in
-LFS, and runs the game's own package check (`--check-package`, through the reusable workflow
-`check-package.yml` of the omniabus repository: schema validation, model nodes, scripts in the
-real sandbox). To run that check locally, with an omniabus checkout:
+CI: `.github/workflows/check.yml` runs the script tests, checks that the model is stored in
+LFS and builds the release archive; `game-check.yml` runs the game's own package check
+(`--check-package`, through the reusable workflow `check-package.yml` of the omniabus
+repository: schema validation, model nodes, scripts in the real sandbox). To run that check locally, with an omniabus checkout:
 
 ```sh
 godot --headless --path <omniabus>/game --import          # once per checkout
