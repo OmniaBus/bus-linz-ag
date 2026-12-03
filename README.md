@@ -15,29 +15,26 @@ Independent fan-made package — not affiliated with or endorsed by LINZ AG (see
 
 ## Install
 
-Needs OmniaBus 0.1 or newer and [Git LFS](https://git-lfs.com/) (the model is stored with
-LFS; a clone without it contains only a small pointer file instead of `model.glb`).
+Nothing to do: this is an official package and **ships with OmniaBus** (0.1 or newer). The
+game pins a release of this repository (`game/vehicles/official.toml` in omniabus: tag,
+archive, sha256) and bundles its archive. Pick **Linz AG city bus (12 m)** under *Bus* in the
+main menu.
 
-Clone the repository into the game's vehicle folder; the folder name **must** be the package
-id `omniabus.bus-linz-ag`:
+### Trying a development version
 
-| System | Vehicle folder |
-|--------|----------------|
-| Linux | `~/.local/share/godot/app_userdata/OmniaBus/vehicles/` |
-| Windows | `%APPDATA%\Godot\app_userdata\OmniaBus\vehicles\` |
-| macOS | `~/Library/Application Support/Godot/app_userdata/OmniaBus/vehicles/` |
+Clone the repository (with [Git LFS](https://git-lfs.com/) — without it `model.glb` is only
+a small pointer file) and start the game with `OMNIABUS_BUS` pointing at the clone. This
+overrides the menu setting and does not touch the bundled copy:
 
 ```sh
 git lfs install
-git clone https://github.com/OmniaBus/bus-linz-ag.git \
-    ~/.local/share/godot/app_userdata/OmniaBus/vehicles/omniabus.bus-linz-ag
+git clone https://github.com/OmniaBus/bus-linz-ag.git
+OMNIABUS_BUS="$PWD/bus-linz-ag" <path to the OmniaBus game>
 ```
 
-Then pick **Linz AG city bus (12 m)** under *Bus* in the main menu. Update with `git pull`.
-Later the in-game mod browser will install it from the mod index.
-
-For development, start the game with `OMNIABUS_BUS=/path/to/bus-linz-ag` to load the package
-from any folder (this overrides the menu setting).
+Do not install a second copy with the same id (`omniabus.bus-linz-ag`) into the game's
+`vehicles/` folder; use `OMNIABUS_BUS` instead. Packages that do not ship with the game
+will later come from the mod index and the in-game mod browser.
 
 ## Controls
 
