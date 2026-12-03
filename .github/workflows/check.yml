@@ -41,7 +41,9 @@ jobs:
 
   game:
     name: Game package check
-    uses: OmniaBus/omniabus/.github/workflows/check-package.yml@main
+    # TODO before merging: back to @main / game-ref main once the omniabus PR that adds
+    # --check-package and format 0.2 (branch sub/4182eaa5) is merged.
+    uses: OmniaBus/omniabus/.github/workflows/check-package.yml@sub/4182eaa5
     with:
       package-path: "."
-      game-ref: main
+      game-ref: sub/4182eaa5
