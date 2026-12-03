@@ -47,11 +47,10 @@ jobs:
   check:
     name: Game check of the unpacked archive
     needs: build
-    # TODO before merging: @main / game-ref main once the omniabus PR (sub/4182eaa5) is merged.
-    uses: OmniaBus/omniabus/.github/workflows/check-package.yml@sub/4182eaa5
+    uses: OmniaBus/omniabus/.github/workflows/check-package.yml@main
     with:
       package-artifact: package-zip
-      game-ref: sub/4182eaa5
+      game-ref: main
 
   publish:
     name: Publish GitHub release

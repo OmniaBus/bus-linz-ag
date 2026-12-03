@@ -55,7 +55,7 @@ Dashboard telltales: stop request, door open, door warning, kneeling.
 |------|-|
 | `package.toml` | Manifest: id, version, licence, game version (format 0.2). |
 | `vehicle.toml` | Vehicle definition: body, axles, engine, gearbox, brakes, doors, lights, displays, sounds, switches, scripts. SI units, vehicle frame (+X right, +Y up, −Z forward). |
-| `model.glb` | glTF 2.0 model (Git LFS). Node names follow the normative list in the format spec. |
+| `model.glb` | glTF 2.0 model (Git LFS). Node names follow the normative list in the format spec. The game accepts no animations, morph targets or unknown glTF extensions in package models, and textures only as PNG, JPEG or WebP (no KTX2). |
 | `scripts/` | Lua 5.4 scripts (script API 0, sandboxed): `doors.lua`, `kneeling.lua`, `stop_request.lua`, `destination.lua`. |
 | `tests/` | Script tests with a stand-in for the game's script host (`lua5.4 tests/run.lua`). |
 | `tools/build_release.py` | Builds the release archive (not part of the package). |
