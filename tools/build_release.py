@@ -6,8 +6,9 @@ Usage: tools/build_release.py [--tag vX.Y.Z] [--out DIR]
 
 The zip root is the package root (package.toml at the top, no wrapping folder). It holds
 only package files, as regular files: package.toml, the definition, the model, scripts/*.lua,
-textures/*, LICENSE, LICENSES/*, README.md, CREDITS.md. The archive is reproducible (sorted
-entries, fixed timestamps and permissions), so the same commit always gives the same sha256.
+textures/*.{png,jpg,jpeg,webp}, LICENSE, LICENSES/*.txt, README.md, CREDITS.md. The archive
+is reproducible (sorted entries, fixed timestamps and permissions), so the same commit always
+gives the same sha256.
 With --tag the tag must be "v" + the manifest version. Prints the zip path and its sha256.
 Needs Python 3.11+ (tomllib).
 """
@@ -24,7 +25,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 FIXED_TIME = (1980, 1, 1, 0, 0, 0)  # earliest zip timestamp
 TOP_LEVEL = ("package.toml", "LICENSE", "README.md", "CREDITS.md")
-DIRECTORIES = {"scripts": (".lua",), "textures": None, "LICENSES": (".txt",)}
+# Textures: only what the game loads (no KTX2; contract bus-linz-ag v1.3).
+DIRECTORIES = {
+	"scripts": (".lua",),
+	"textures": (".png", ".jpg", ".jpeg", ".webp"),
+	"LICENSES": (".txt",),
+}
 
 
 def fail(message: str) -> None:
@@ -44,7 +50,7 @@ def package_files(manifest: dict) -> list[str]:
 		for path in base.rglob("*"):
 			if path.is_dir() and not path.is_symlink():
 				continue
-			if suffixes is None or path.suffix in suffixes or path.is_symlink():
+			if path.suffix.lower() in suffixes or path.is_symlink():
 				names.add(path.relative_to(ROOT).as_posix())
 	for name in names:
 		path = ROOT / name
