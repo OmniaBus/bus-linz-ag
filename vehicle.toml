@@ -1,0 +1,297 @@
+# Vehicle definition of the Linz AG city bus (bus package format 0.2,
+# docs/formats/bus-package-v0.md in https://github.com/OmniaBus/omniabus).
+#
+# A generic two-axle 12 m low-floor bus with the proportions of a Mercedes-Benz Citaro (C2) /
+# MAN Lion's City, which make up most of the Linz AG LINIEN diesel fleet. Values are
+# plausible for that class, not manufacturer data. Driveline: ~220 kW / 1200 N*m diesel with
+# a 6-speed torque-converter automatic (ZF EcoLife class).
+#
+# Units: SI everywhere (m, kg, s, N, N*m, rad, Pa, W, V, A, C, m^3); engine and turbine
+# speeds in rpm, only in keys ending in "_rpm".
+# Positions: vehicle frame, the same as model.glb: +X right, +Y up, -Z forward; origin on
+# the ground below the middle of the body, at nominal ride height. Node positions quoted in
+# comments are those of model.glb.
+
+[body]
+mass = 11800.0                    # kg, as driven (empty bus ~11.5 t + driver + fuel)
+center_of_mass = [0.0, 1.1, 0.54] # rear-heavy: engine and gearbox in the rear overhang
+length = 12.135                   # collision box; the body spans z = -6.0675 ... +6.0675
+width = 2.55
+height = 2.75                     # roof skin; the roof units stay outside the box
+ground_clearance = 0.35
+friction = 0.3                    # body against walls and kerbs (not the tyres)
+drag_coefficient = 0.7
+frontal_area = 7.4                # m^2
+
+[steering]
+max_angle = 0.80                  # rad, inner front wheel at full lock (~46 deg)
+wheel_node = "SteeringWheel"      # hub at (-0.75, 1.5, -5.36)
+wheel_ratio = 20.0                # ~2.5 turns lock to lock
+
+[suspension]
+mount_height = 0.83               # spring mount above the ground at nominal ride height
+nominal_length = 0.35             # mount to wheel centre at nominal ride height
+natural_frequency = 1.2           # Hz, air suspension
+damping_ratio = 0.3
+
+# Kneeling: the door side lowers for boarding (script output "kneel", input
+# "kneel.position"). Above 1.4 m/s the game ignores the request and raises the bus.
+[suspension.kneeling]
+side = "right"
+lowering = 0.07                   # m
+lower_time = 2.0                  # s
+raise_time = 3.0                  # s
+
+# Axles from front to rear. Wheel centres match the model (Wheel_* nodes, radius 0.478).
+[[axles]]
+name = "front"
+z = -3.2625                       # 2.805 m behind the front face of the body
+track = 2.10                      # Wheel_FL/FR at x = -/+1.05
+wheel_radius = 0.478              # 275/70 R22.5
+wheel_inertia = 12.0              # kg*m^2 per wheel
+steered = true
+driven = false
+brake_torque = 10000.0            # N*m per wheel at full service brake
+parking_brake_torque = 0.0
+anti_roll = 60000.0               # N/m
+tyre = "city"
+wheel_nodes = ["Wheel_FL", "Wheel_FR"]
+
+[[axles]]
+name = "rear"
+z = 2.5825                        # wheelbase 5.845 m
+track = 1.80                      # twin tyres; Wheel_RL/RR at x = -/+0.9
+wheel_radius = 0.478
+wheel_inertia = 25.0              # both tyres of a twin together
+steered = false
+driven = true
+brake_torque = 12500.0
+parking_brake_torque = 15000.0
+anti_roll = 80000.0
+tyre = "city"
+twin_tyres = true
+wheel_nodes = ["Wheel_RL", "Wheel_RR"]
+
+# Simplified Pacejka "Magic Formula" F = D sin(C atan(Bx - E(Bx - atan(Bx)))), D = mu * Fz.
+# City bus tyre on dry asphalt.
+[tyres.city]
+mu = 0.9
+bx = 10.0                         # longitudinal, x = slip ratio
+cx = 1.9
+ex = 0.97
+by = 8.0                          # lateral, x = slip angle in rad
+cy = 1.9
+ey = 0.97
+rolling_resistance = 0.008
+low_speed_threshold = 2.0         # m/s
+
+[engine]
+type = "diesel"
+# Full-load torque curve [rpm, N*m]: 7.7 l six-cylinder class, ~220 kW at 2200 rpm,
+# 1200 N*m from 1200 to 1600 rpm.
+full_load = [
+	[500.0, 600.0], [1000.0, 1100.0], [1200.0, 1200.0], [1600.0, 1200.0],
+	[1800.0, 1130.0], [2000.0, 1030.0], [2200.0, 940.0], [2400.0, 0.0],
+]
+idle_rpm = 600.0
+governor_rpm = 2300.0             # fuel is cut above this speed
+inertia = 1.5                     # kg*m^2, crankshaft + flywheel + converter pump
+drag_torque_base = 40.0           # N*m, motoring friction at 0 rpm
+drag_torque_per_rpm = 0.045       # N*m per rpm
+idle_gain = 8.0                   # N*m per rpm below idle (idle governor)
+
+# Reserved in format 0.1 (validated, not simulated yet).
+[engine.fuel]
+tank_volume = 0.26                # m^3 (260 l)
+bsfc = 5.4e-8                     # kg/J (~195 g/kWh)
+
+# 6-speed torque-converter automatic with integrated retarder (ZF EcoLife class).
+[transmission]
+type = "torque_converter_automatic"
+ratios = [3.36, 1.91, 1.42, 1.00, 0.72, 0.62]
+reverse_ratio = 4.0
+final_drive = 5.74
+efficiency = 0.94
+output_inertia = 4.0              # kg*m^2 at the wheels (shafts, differential)
+speed_limiter = 22.22222222222222 # m/s (80 km/h, Austrian city bus)
+
+[transmission.converter]
+capacity = 0.0427                 # pump torque = capacity * (w_pump^2 - w_turbine^2)
+stall_torque_ratio = 1.9
+coupling_speed_ratio = 0.85       # torque multiplication ends here
+lockup_min_gear = 2
+lockup_engage_turbine_rpm = 1100.0
+lockup_release_rpm = 850.0
+
+[transmission.shifting]
+min_upshift_interval = 1.2        # s
+min_downshift_interval = 0.4      # s
+first_gear_speed = 1.5            # m/s, below this the gearbox drops to 1st
+upshift_rpm = [1300.0, 1900.0]    # turbine rpm at [no throttle, full throttle]
+downshift_rpm = [650.0, 1000.0]
+
+# Reserved in format 0.1.
+[transmission.retarder]
+max_torque = 3000.0               # N*m at the gearbox output
+stages = 5
+
+# Reserved in format 0.1: compressed-air service brake (for the planned build-up delay).
+[brakes.air]
+system_pressure = 1.0e6           # Pa (10 bar)
+cut_in_pressure = 8.5e5           # Pa, compressor starts below this
+reservoir_volume = 0.12           # m^3, all service-brake reservoirs together
+compressor_flow = 0.006           # m^3/s free air
+build_up_time = 0.4               # s to full brake pressure
+release_time = 0.6                # s
+
+# Reserved in format 0.1.
+[electrics]
+voltage = 24.0                    # V
+battery_capacity = 810000.0       # C (2 x 12 V 225 Ah in series)
+alternator_current = 300.0        # A
+
+# Doors: three double-leaf inward-swinging doors on the right (right-hand traffic).
+# z = centre between the two hinge axes of the model's leaves (Door<n>_Front/_Rear);
+# opening angles come from the leaves' "open_angle" extras (+/-1.6581 rad).
+[[doors]]
+name = "front"
+side = "right"
+mechanism = "inward_swing"
+z = -5.15                         # hinges at z = -5.75 / -4.55
+width = 1.2
+height = 2.4
+open_time = 2.5
+close_time = 3.0
+nodes = ["Door1_Front", "Door1_Rear"]
+
+[[doors]]
+name = "middle"
+side = "right"
+mechanism = "inward_swing"
+z = -0.6                          # hinges at z = -1.25 / 0.05
+width = 1.3
+height = 2.4
+open_time = 2.5
+close_time = 3.0
+nodes = ["Door2_Front", "Door2_Rear"]
+
+[[doors]]
+name = "rear"
+side = "right"
+mechanism = "inward_swing"
+z = 3.95                          # hinges at z = 3.3 / 4.6
+width = 1.3
+height = 2.4
+open_time = 2.5
+close_time = 3.0
+nodes = ["Door3_Front", "Door3_Rear"]
+
+# Lamps: output "lamp.<name>" (0..1); above 0.5 the bound nodes glow. Head and tail lamps
+# and indicators are still driven by the game itself; their bindings document the nodes.
+[[lights]]
+name = "headlights"
+kind = "headlight"
+nodes = ["Light_Head_L", "Light_Head_R"]
+
+[[lights]]
+name = "tail"
+kind = "tail"
+nodes = ["Light_Tail_L", "Light_Tail_R"]
+
+[[lights]]
+name = "indicator_left"
+kind = "indicator_left"
+nodes = ["Indicator_FL", "Indicator_RL"]
+
+[[lights]]
+name = "indicator_right"
+kind = "indicator_right"
+nodes = ["Indicator_FR", "Indicator_RR"]
+
+[[lights]]
+name = "stop_sign"
+kind = "interior"                 # "Wagen hält" signs in the passenger area
+
+# Dashboard telltales.
+[[lights]]
+name = "stop_request"
+kind = "telltale"
+
+[[lights]]
+name = "door_warning"
+kind = "telltale"                 # blinks while doors are about to close
+
+[[lights]]
+name = "door_open"
+kind = "telltale"
+
+[[lights]]
+name = "kneel"
+kind = "telltale"
+
+# Destination displays: output "display.<name>" (text), shown on the bound model node.
+# scripts/destination.lua sets them from the game's route (inputs route.line,
+# route.destination); "text" is what shows before the script runs.
+[[displays]]
+name = "front"
+kind = "destination"
+node = "Display_Front"
+text = "38 Jäger im Tal"
+
+[[displays]]
+name = "side"
+kind = "side"
+node = "Display_Side"
+text = "38 Jäger im Tal"
+
+[[displays]]
+name = "rear"
+kind = "rear"
+node = "Display_Rear"
+text = "38"
+
+# Warning sounds (format 0.2), synthesised by the game: output "sound.<name>" (bool).
+[[sounds]]
+name = "door_buzzer"
+kind = "buzzer"                   # sounds while the output is true
+
+[[sounds]]
+name = "stop_chime"
+kind = "chime"                    # one "ding" when the output turns true
+
+# Switches: pressing one sends the event "switch.<name>" to the scripts. Keys avoid the
+# game's fixed controls (W A S D, arrows, Space, 1-3, C, L, Esc, F2-F8).
+[[switches]]
+name = "doors"
+kind = "push"
+key = "O"                         # all doors: open / close (with warning)
+
+[[switches]]
+name = "door_front"
+kind = "push"
+key = "P"                         # door 1 only: open / close (quiet stops)
+
+[[switches]]
+name = "kneel"
+kind = "push"
+key = "K"
+
+[[switches]]
+name = "stop_request"
+kind = "push"
+key = "B"                         # stands in for a passenger until passengers exist
+
+[[switches]]
+name = "destination"
+kind = "push"
+key = "N"                         # next display entry while the game sets no route
+
+# Lua scripts, each in its own sandbox.
+[scripts]
+api = 0
+files = [
+	"scripts/doors.lua",
+	"scripts/kneeling.lua",
+	"scripts/stop_request.lua",
+	"scripts/destination.lua",
+]

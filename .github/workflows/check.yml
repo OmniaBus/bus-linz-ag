@@ -1,0 +1,47 @@
+# Checks the package on every push and pull request.
+# SPDX-License-Identifier: MIT
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scripts:
+    name: Script tests (Lua 5.4)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lua 5.4
+        run: sudo apt-get update -q && sudo apt-get install -y -q lua5.4
+      - name: Run tests
+        run: lua5.4 tests/run.lua
+
+  lfs:
+    name: Model stored in Git LFS
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Check model.glb
+        run: |
+          git lfs ls-files --name-only | grep -qx 'model.glb' \
+            || { echo "::error file=model.glb::model.glb is not stored in Git LFS"; exit 1; }
+          magic=$(head -c 4 model.glb)
+          [ "$magic" = "glTF" ] \
+            || { echo "::error file=model.glb::model.glb is not a binary glTF file"; exit 1; }
+
+  game:
+    name: Game package check
+    uses: OmniaBus/omniabus/.github/workflows/check-package.yml@main
+    with:
+      package-path: "."
+      game-ref: main

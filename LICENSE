@@ -1,0 +1,24 @@
+bus-linz-ag — licensing
+=======================
+
+SPDX-License-Identifier: CC-BY-SA-4.0 AND MIT
+
+This package contains material under two licences:
+
+| Files                                             | Licence      | Full text                   |
+|---------------------------------------------------|--------------|-----------------------------|
+| model.glb, package.toml, vehicle.toml, README.md, | CC BY-SA 4.0 | LICENSES/CC-BY-SA-4.0.txt   |
+| CREDITS.md and every other non-code file          |              |                             |
+| scripts/*.lua, tests/*.lua, .github/workflows/*   | MIT          | LICENSES/MIT.txt            |
+
+Copyright (c) 2026 OmniaBus contributors (https://github.com/OmniaBus).
+
+Attribution for the CC BY-SA 4.0 material: "Linz AG city bus by the OmniaBus contributors,
+https://github.com/OmniaBus/bus-linz-ag, CC BY-SA 4.0". Adapted versions of the model must be
+shared under CC BY-SA 4.0 (or a later version / BY-SA compatible licence).
+
+The scripts are MIT so that other bus packages can reuse them under any licence.
+
+No trademark rights are granted: "LINZ AG", "LINZ AG LINIEN", "Mercedes-Benz", "Citaro",
+"MAN" and "Lion's City" are trademarks of their owners and are used only to describe the
+real vehicles this model is modelled after. See CREDITS.md.
