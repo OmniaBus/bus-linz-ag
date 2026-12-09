@@ -3,7 +3,7 @@
 format_version = "0.2"           # package format MAJOR.MINOR, not the package's own version
 id = "omniabus.bus-linz-ag"      # "<publisher>.<name>", lowercase, globally unique
 name = "Linz AG city bus (12 m)"
-version = "0.1.0"                # semantic version of this package
+version = "0.1.1"                # semantic version of this package
 type = "vehicle"
 kind = "bus"
 # Model and other assets: CC BY-SA 4.0; Lua scripts and tests: MIT. See LICENSE.
