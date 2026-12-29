@@ -204,6 +204,29 @@ test("a door request during the closing warning keeps the doors open", function(
 	eq(b:get("sound.door_buzzer"), false, "buzzer off")
 end)
 
+test("door requests with only door 1 open", function()
+	local b = bus()
+	b:press("door_front")
+	b:run(3)
+	b:event("service.doors_open", true)
+	b:run(3)
+	for _, d in ipairs(DOORS) do
+		eq(b:get("door." .. d), true, d .. " opens")
+	end
+
+	b = bus()
+	b:press("door_front")
+	b:run(3)
+	b:event("service.doors_close", true)
+	b:run(1)
+	eq(b:get("door.front"), true, "front still warns")
+	b:run(1)
+	for _, d in ipairs(DOORS) do
+		eq(b:get("door." .. d), false, d .. " closed")
+	end
+	eq(b:get("sound.door_buzzer"), false, "buzzer off")
+end)
+
 test("a door request while moving does not open", function()
 	local b = bus()
 	b.inputs.speed = 3

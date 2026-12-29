@@ -4,7 +4,7 @@
 -- A passenger presses a stop button (game event "passenger.stop_request", or the
 -- switch "stop_request", B, as a stand-in): the chime sounds once, the dashboard
 -- telltale and the "Wagen hält" signs (lamp stop_sign) light up. The request is cleared
--- when the driver opens a door. Requests while a door is commanded open are ignored (the
+-- when a door opens. Requests while a door is commanded open are ignored (the
 -- bus is at the stop); while doors are still closing they count (a one-shot passenger event
 -- must not get lost).
 
