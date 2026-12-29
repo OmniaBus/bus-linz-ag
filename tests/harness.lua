@@ -111,6 +111,7 @@ function harness.new(package_dir)
 			speed = 0, engine_rpm = 600, gear = 0, selector = 0, throttle = 0, brake = 0,
 			steering = 0, parking_brake = true, ["kneel.position"] = 0,
 			["route.line"] = "", ["route.destination"] = "",
+			["route.next_stop"] = "", ["route.next_stop_index"] = -1, ["route.at_stop"] = false,
 		},
 		scripts = {},
 		history = {}, -- every vehicle.set: { time, name, value }
