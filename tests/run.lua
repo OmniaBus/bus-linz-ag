@@ -54,6 +54,8 @@ test("scripts load and survive every switch and game event", function()
 	end
 	b:event("passenger.stop_request", true)
 	b:event("route.changed", "")
+	b:event("service.doors_open", true)
+	b:event("service.doors_close", true)
 	b:run(2)
 end)
 
@@ -164,6 +166,50 @@ test("a later press never extends the other doors' warning", function()
 	b:run(0.6)
 	eq(b:get("door.front"), false, "front closed after its warning")
 	eq(b:get("sound.door_buzzer"), false, "buzzer off")
+end)
+
+test("the game's door requests work all doors", function()
+	local b = bus()
+	b:event("service.doors_close", true)
+	b:run(0.5)
+	eq(b:get("sound.door_buzzer"), false, "closing closed doors does nothing")
+	b:event("service.doors_open", true)
+	b:run(1)
+	b:event("service.doors_open", true)
+	b:run(3)
+	for _, d in ipairs(DOORS) do
+		eq(b:get("door." .. d), true, d .. " stays open on a second request")
+	end
+	b:event("service.doors_close", true)
+	b:run(0.8)
+	eq(b:get("sound.door_buzzer"), true, "warning")
+	b:event("service.doors_close", true)
+	b:run(0.8)
+	for _, d in ipairs(DOORS) do
+		eq(b:get("door." .. d), false, d .. " closed 1.5 s after the first request")
+	end
+end)
+
+test("a door request during the closing warning keeps the doors open", function()
+	local b = bus()
+	b:event("service.doors_open", true)
+	b:run(3)
+	b:event("service.doors_close", true)
+	b:run(0.5)
+	b:event("service.doors_open", true)
+	b:run(3)
+	for _, d in ipairs(DOORS) do
+		eq(b:get("door." .. d), true, d)
+	end
+	eq(b:get("sound.door_buzzer"), false, "buzzer off")
+end)
+
+test("a door request while moving does not open", function()
+	local b = bus()
+	b.inputs.speed = 3
+	b:event("service.doors_open", true)
+	b:run(0.5)
+	eq(b:get("door.front"), false, "front")
 end)
 
 -- ------------------------------------------------------------------------- kneeling

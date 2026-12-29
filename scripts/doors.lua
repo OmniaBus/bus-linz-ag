@@ -6,6 +6,8 @@
 -- the closing warning: the door warning lamp blinks and the buzzer sounds for WARNING_TIME,
 -- then the doors close. Pressing it during the warning stops the warning and keeps the doors
 -- open (somebody is still boarding). "doors" while only door 1 is open opens the others.
+-- The game's door requests (events "service.doors_open" / "service.doors_close": automatic doors,
+-- autopilot) work all doors the same way; a request that is already met changes nothing.
 -- The "door_open" telltale is lit while any door is not fully closed.
 
 local GROUPS = {
@@ -67,19 +69,36 @@ local function open_doors(group)
 	return list
 end
 
+local function standing()
+	return math.abs(vehicle.get("speed") or 0) < MAX_OPEN_SPEED
+end
+
+-- Opens the closed doors of the group; doors already warning stay open.
+local function open_group(group)
+	for _, name in ipairs(group) do
+		closing[name] = nil
+		if not is_open[name] and standing() then
+			set_door(name, true)
+		end
+	end
+end
+
+-- Starts the closing warning. Each door keeps its own deadline: a later call never extends a
+-- running warning.
+local function start_closing(names)
+	local deadline = omnia.time() + WARNING_TIME
+	for _, name in ipairs(names) do
+		closing[name] = closing[name] or deadline
+	end
+end
+
 local function press(event)
 	local group = GROUPS[event]
 	local open_list = open_doors(group)
 	local all_open = #open_list == #group
 
-	if not all_open and math.abs(vehicle.get("speed") or 0) < MAX_OPEN_SPEED then
-		-- Open the closed doors of the group; doors already warning stay open.
-		for _, name in ipairs(group) do
-			closing[name] = nil
-			if not is_open[name] then
-				set_door(name, true)
-			end
-		end
+	if not all_open and standing() then
+		open_group(group)
 	elseif #open_list > 0 then
 		local warning = false
 		for _, name in ipairs(open_list) do
@@ -91,11 +110,7 @@ local function press(event)
 				closing[name] = nil
 			end
 		else
-			-- Each door keeps its own deadline: a later press never extends a running warning.
-			local deadline = omnia.time() + WARNING_TIME
-			for _, name in ipairs(open_list) do
-				closing[name] = deadline
-			end
+			start_closing(open_list)
 		end
 	end
 	update_warning()
@@ -109,8 +124,17 @@ function on_init()
 end
 
 function on_event(name, pressed)
-	if pressed == true and GROUPS[name] then
+	if pressed ~= true then
+		return
+	end
+	if GROUPS[name] then
 		press(name)
+	elseif name == "service.doors_open" then
+		open_group(ALL_DOORS)
+		update_warning()
+	elseif name == "service.doors_close" then
+		start_closing(open_doors(ALL_DOORS))
+		update_warning()
 	end
 end
 

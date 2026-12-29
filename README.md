@@ -43,7 +43,7 @@ will later come from the mod index and the in-game mod browser.
 | O | `doors` | All doors: open at a standstill / close (1.5 s warning first). Press again during the warning to keep them open. |
 | P | `door_front` | Door 1 only: open / close (quiet stops). |
 | K | `kneel` | Lower the door side at a standstill / raise. The bus also rises when you move off with all doors closed. |
-| B | `stop_request` | Stop request (stands in for passengers until the game has them). Cleared when a door opens. |
+| B | `stop_request` | Stop request, like a passenger's stop button. Cleared when a door opens. |
 | N | `destination` | Next destination display entry — only while the game sets no route: 38 Jäger im Tal, 38 Rudolfstraße, Sonderfahrt, Betriebsfahrt, dark. |
 
 Driving controls (pedals, gear selector, parking brake, lights, cameras) are the game's own.

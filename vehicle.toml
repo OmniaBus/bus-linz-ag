@@ -280,7 +280,7 @@ key = "K"
 [[switches]]
 name = "stop_request"
 kind = "push"
-key = "B"                         # stands in for a passenger until passengers exist
+key = "B"                         # stands in for a passenger's stop button
 
 [[switches]]
 name = "destination"
