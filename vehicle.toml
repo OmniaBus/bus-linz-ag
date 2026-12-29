@@ -1,4 +1,4 @@
-# Vehicle definition of the Linz AG city bus (bus package format 0.2,
+# Vehicle definition of the Linz AG city bus (bus package format 0.3,
 # docs/formats/bus-package-v0.md in https://github.com/OmniaBus/omniabus).
 #
 # A generic two-axle 12 m low-floor bus with the proportions of a Mercedes-Benz Citaro (C2) /
@@ -250,6 +250,22 @@ name = "rear"
 kind = "rear"
 node = "Display_Rear"
 text = "38"
+
+# How the game's synthesised engine sounds in this bus (format 0.3; 1 = the game's default bus):
+# a quiet, modern diesel with a discreet turbo whistle while pulling and a faint gearbox tone at
+# steady town speeds. Tuned by measurement at the driver's seat: the turbo stands clear of what masks
+# it, the gearbox tone is just audible and fades into the tyre noise at about 50 km/h; the bus is
+# about as loud as before.
+[sound.engine]
+volume = 1.15                     # makes up for the muffling
+growl = 0.6
+clatter = 0.7
+muffling = 1.4
+turbo = 2.1
+cab_damping = 0.85
+
+[sound.drivetrain]
+whine = 2.5
 
 # Warning sounds (format 0.2), synthesised by the game: output "sound.<name>" (bool).
 [[sounds]]

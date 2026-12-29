@@ -7,6 +7,7 @@ fleet, as a vehicle package for [OmniaBus](https://github.com/OmniaBus/omniabus)
 - Three double-leaf doors with closing warning (blinking lamp + buzzer)
 - Kneeling on the door side
 - Stop request with chime and dashboard telltale
+- Sound of a quiet, modern diesel with a discreet turbo whistle and gearbox tone
 - Places for passengers inside: 39 seats and 34 standing places
 - Destination displays (front, side, rear) following the game's route, with line 38
   Rudolfstraße ↔ Jäger im Tal as the manual default
@@ -52,7 +53,7 @@ Dashboard telltales: stop request, door open, door warning, kneeling.
 
 | File | |
 |------|-|
-| `package.toml` | Manifest: id, version, licence, game version (format 0.2). |
+| `package.toml` | Manifest: id, version, licence, game version (format 0.3). |
 | `vehicle.toml` | Vehicle definition: body, axles, engine, gearbox, brakes, doors, lights, displays, sounds, switches, scripts. SI units, vehicle frame (+X right, +Y up, −Z forward). |
 | `model.glb` | glTF 2.0 model (Git LFS). Node names follow the normative list in the format spec; the empty nodes `Seat_<n>` and `Stand_<n>` are the passengers' places. The game accepts no animations, morph targets or unknown glTF extensions in package models, and textures only as PNG, JPEG or WebP (no KTX2). |
 | `scripts/` | Lua 5.4 scripts (script API 0, sandboxed): `doors.lua`, `kneeling.lua`, `stop_request.lua`, `destination.lua`. |
