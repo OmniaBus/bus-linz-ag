@@ -1,7 +1,7 @@
 # Publishes a release when a tag vX.Y.Z is pushed: builds <id>-<version>.zip with the real
 # LFS model, checks the unpacked archive with the game, and attaches it to the GitHub
-# release. The sha256 printed in the job summary is the one to pin in omniabus
-# (game/vehicles/official.toml).
+# release. The sha256 printed in the job summary goes into the entry in the mod index
+# (https://github.com/OmniaBus/mod-index).
 # SPDX-License-Identifier: MIT
 name: release
 
