@@ -253,8 +253,9 @@ text = "38"
 
 # How the game's synthesised engine sounds in this bus (format 0.3; 1 = the game's default bus):
 # a quiet, modern diesel with a discreet turbo whistle while pulling and a faint gearbox tone at
-# steady town speeds. Tuned by measurement: both tones stand just clear of what masks them at the
-# driver's seat, and the bus is about as loud as before.
+# steady town speeds. Tuned by measurement at the driver's seat: the turbo stands clear of what masks
+# it, the gearbox tone is just audible and fades into the tyre noise at about 50 km/h; the bus is
+# about as loud as before.
 [sound.engine]
 volume = 1.15                     # makes up for the muffling
 growl = 0.6
